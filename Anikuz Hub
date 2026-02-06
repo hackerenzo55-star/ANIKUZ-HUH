@@ -1,0 +1,348 @@
+-- ====================================
+-- CARTOON-STYLE LOADING INTRO
+-- ====================================
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+
+local LoadGui = Instance.new("ScreenGui")
+LoadGui.Parent = player:WaitForChild("PlayerGui")
+LoadGui.ResetOnSpawn = false
+
+local LoadFrame = Instance.new("Frame")
+LoadFrame.Size = UDim2.new(0, 400, 0, 150)
+LoadFrame.Position = UDim2.new(0.5,-200,0.5,-75)
+LoadFrame.BackgroundColor3 = Color3.fromRGB(20,20,20)
+LoadFrame.Parent = LoadGui
+
+local UICorner = Instance.new("UICorner")
+UICorner.CornerRadius = UDim.new(0,20)
+UICorner.Parent = LoadFrame
+
+local LoadText = Instance.new("TextLabel")
+LoadText.Size = UDim2.new(1,0,1,0)
+LoadText.BackgroundTransparency = 1
+LoadText.TextScaled = true
+LoadText.TextColor3 = Color3.fromRGB(255,255,255)
+LoadText.Text = ""
+LoadText.Parent = LoadFrame
+
+local message = "Loading Anikuz Hub..."
+spawn(function()
+    -- LETTER BY LETTER ANIMATION
+    for i = 1, #message do
+        LoadText.Text = string.sub(message,1,i)
+        task.wait(0.08)
+    end
+    task.wait(0.5)
+    -- FADE OUT
+    for alpha = 1,0,-0.05 do
+        LoadFrame.BackgroundTransparency = alpha
+        LoadText.TextTransparency = alpha
+        task.wait(0.03)
+    end
+    LoadGui:Destroy()
+
+    -- ====================================
+    -- KEY SYSTEM
+    -- ====================================
+    local correctKey = "anikuz123" -- CHANGE YOUR KEY HERE
+
+    local KeyGui = Instance.new("ScreenGui")
+    KeyGui.Parent = player:WaitForChild("PlayerGui")
+    KeyGui.ResetOnSpawn = false
+
+    local KeyFrame = Instance.new("Frame")
+    KeyFrame.Size = UDim2.new(0,300,0,150)
+    KeyFrame.Position = UDim2.new(0.5,-150,0.5,-75)
+    KeyFrame.BackgroundColor3 = Color3.fromRGB(25,25,25)
+    KeyFrame.Parent = KeyGui
+
+    local KeyCorner = Instance.new("UICorner")
+    KeyCorner.CornerRadius = UDim.new(0,15)
+    KeyCorner.Parent = KeyFrame
+
+    local Title = Instance.new("TextLabel")
+    Title.Size = UDim2.new(1,0,0,40)
+    Title.Position = UDim2.new(0,0,0,0)
+    Title.Text = "Enter Key"
+    Title.TextScaled = true
+    Title.BackgroundTransparency = 1
+    Title.TextColor3 = Color3.fromRGB(255,255,255)
+    Title.Parent = KeyFrame
+
+    local TextBox = Instance.new("TextBox")
+    TextBox.Size = UDim2.new(0.8,0,0,35)
+    TextBox.Position = UDim2.new(0.1,0,0,50)
+    TextBox.PlaceholderText = "Enter key here"
+    TextBox.Text = ""
+    TextBox.ClearTextOnFocus = true
+    TextBox.TextColor3 = Color3.fromRGB(255,255,255)
+    TextBox.BackgroundColor3 = Color3.fromRGB(50,50,50)
+    TextBox.Parent = KeyFrame
+
+    local Submit = Instance.new("TextButton")
+    Submit.Size = UDim2.new(0.5,0,0,35)
+    Submit.Position = UDim2.new(0.25,0,0,100)
+    Submit.Text = "Submit"
+    Submit.TextColor3 = Color3.fromRGB(255,255,255)
+    Submit.BackgroundColor3 = Color3.fromRGB(100,50,50)
+    local btnCorner = Instance.new("UICorner")
+    btnCorner.CornerRadius = UDim.new(0,10)
+    btnCorner.Parent = Submit
+    Submit.Parent = KeyFrame
+
+    -- ====================================
+    -- MAIN HUB FUNCTION
+    -- ====================================
+    local function LoadAnikuzHub()
+        KeyGui:Destroy()
+        -- ===== GLOBAL TOGGLES =====
+        getgenv().AutoBoss = false
+        getgenv().AutoFruits = false
+        getgenv().AutoBuyGears = false
+        getgenv().AutoBuyFruits = false
+        getgenv().AntiAFK = true
+
+        getgenv().FruitsToUse = {
+            "Reversion Fruit",
+            "Frozen Fruit",
+            "Flame Fruit",
+            "Venom Fruit",
+            "Darkness Fruit",
+            "Bomb Fruit"
+        }
+        getgenv().SelectedFruits = {}
+        for _,v in pairs(getgenv().FruitsToUse) do
+            getgenv().SelectedFruits[v] = true
+        end
+
+        local Players = game:GetService("Players")
+        local ReplicatedStorage = game:GetService("ReplicatedStorage")
+        local Workspace = game:GetService("Workspace")
+        local VirtualUser = game:GetService("VirtualUser")
+        local player = Players.LocalPlayer
+
+        -- ANTI-AFK
+        if getgenv().AntiAFK then
+            player.Idled:Connect(function()
+                pcall(function()
+                    VirtualUser:Button2Down(Vector2.new(0,0), workspace.CurrentCamera.CFrame)
+                    task.wait(1)
+                    VirtualUser:Button2Up(Vector2.new(0,0), workspace.CurrentCamera.CFrame)
+                end)
+            end)
+        end
+
+        -- AUTO USE FRUITS
+        local function AutoUseFruits()
+            if not getgenv().AutoFruits then return end
+            local backpack = player:WaitForChild("Backpack")
+            local rootPart = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+            if not rootPart then return end
+            local plotsFolder = workspace:FindFirstChild("Plots")
+            if not plotsFolder then return end
+            local firstPlot = plotsFolder:FindFirstChild("Plot1")
+            if not firstPlot then return end
+            local plotRegion = firstPlot:FindFirstChild("Region") or firstPlot
+            if (rootPart.Position - plotRegion.Position).Magnitude > 30 then return end
+            local plant = firstPlot:FindFirstChildWhichIsA("Model") or firstPlot:FindFirstChild("Plant")
+            if not plant then return end
+            local hasMutation = plant:FindFirstChild("Mutation") and plant.Mutation.Value
+
+            local fruitsToActivate = {}
+            if hasMutation then
+                if getgenv().SelectedFruits["Reversion Fruit"] then
+                    fruitsToActivate = {"Reversion Fruit"}
+                end
+            else
+                for _, fruitName in pairs({"Frozen Fruit","Flame Fruit","Venom Fruit","Darkness Fruit","Bomb Fruit"}) do
+                    if getgenv().SelectedFruits[fruitName] then
+                        table.insert(fruitsToActivate, fruitName)
+                    end
+                end
+            end
+
+            for _, fruitName in pairs(fruitsToActivate) do
+                local fruit = backpack:FindFirstChild(fruitName) or player.Character:FindFirstChild(fruitName)
+                if fruit and fruit:IsA("Tool") then
+                    pcall(function() fruit:Activate() end)
+                end
+            end
+        end
+
+        -- AUTO BUY GEARS
+        local function AutoBuyGears()
+            if not getgenv().AutoBuyGears then return end
+            local ShopFolder = Workspace:FindFirstChild("ShopItems")
+            local BuyRemote = ReplicatedStorage:FindFirstChild("BuyItem")
+            if not ShopFolder or not BuyRemote then return end
+            for _, item in pairs(ShopFolder:GetChildren()) do
+                if item:FindFirstChild("Stock") and item.Stock.Value > 0 then
+                    pcall(function()
+                        BuyRemote:FireServer(item.Name)
+                    end)
+                end
+            end
+        end
+
+        -- AUTO BUY FRUITS
+        local function AutoBuyFruits()
+            if not getgenv().AutoBuyFruits then return end
+            local ShopFolder = Workspace:FindFirstChild("ShopItems")
+            local BuyRemote = ReplicatedStorage:FindFirstChild("BuyItem")
+            if not ShopFolder or not BuyRemote then return end
+            for _, item in pairs(ShopFolder:GetChildren()) do
+                if getgenv().SelectedFruits[item.Name] then
+                    local stock = item:FindFirstChild("Stock")
+                    if stock and stock.Value > 0 then
+                        pcall(function() BuyRemote:FireServer(item.Name) end)
+                    end
+                end
+            end
+        end
+
+        -- AUTO BOSS
+        local function AutoBoss()
+            if not getgenv().AutoBoss then return end
+            local gui = player:FindFirstChild("PlayerGui")
+            if not gui then return end
+            for _,v in pairs(gui:GetDescendants()) do
+                if v:IsA("TextButton") or v:IsA("ImageButton") then
+                    local text = (v.Text or ""):lower()
+                    local name = v.Name:lower()
+                    if text:find("boss") or text:find("fight") or name:find("boss") or name:find("attack") then
+                        pcall(function() v:Activate() end)
+                    end
+                end
+            end
+        end
+
+        -- MAIN LOOP
+        task.spawn(function()
+            while task.wait(0.25) do
+                pcall(AutoBoss)
+                pcall(AutoUseFruits)
+                pcall(AutoBuyGears)
+                pcall(AutoBuyFruits)
+            end
+        end)
+
+        -- ===== GUI =====
+        local ScreenGui = Instance.new("ScreenGui")
+        ScreenGui.Parent = player:WaitForChild("PlayerGui")
+        ScreenGui.ResetOnSpawn = false
+
+        local Frame = Instance.new("Frame")
+        Frame.Size = UDim2.new(0,500,0,600)
+        Frame.Position = UDim2.new(0,50,0,50)
+        Frame.BackgroundColor3 = Color3.fromRGB(20,20,20)
+        Frame.BorderSizePixel = 0
+        Frame.Parent = ScreenGui
+
+        local UICorner = Instance.new("UICorner")
+        UICorner.CornerRadius = UDim.new(0,25)
+        UICorner.Parent = Frame
+
+        local UIStroke = Instance.new("UIStroke")
+        UIStroke.Thickness = 6
+        UIStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+        UIStroke.Color = Color3.fromRGB(255,0,0)
+        UIStroke.Parent = Frame
+
+        local Title = Instance.new("TextLabel")
+        Title.Size = UDim2.new(1,0,0,60)
+        Title.Position = UDim2.new(0,0,0,0)
+        Title.Text = "Anikuz"
+        Title.TextScaled = true
+        Title.BackgroundTransparency = 1
+        Title.TextColor3 = Color3.fromRGB(255,255,255)
+        Title.Parent = Frame
+
+        -- TOGGLES & CHECKBOXES
+        local function CreateToggle(name, yOffset, callback)
+            local btn = Instance.new("TextButton")
+            btn.Size = UDim2.new(0,350,0,40)
+            btn.Position = UDim2.new(0,75,0,yOffset)
+            btn.Text = name.." [OFF]"
+            btn.TextScaled = true
+            btn.Parent = Frame
+            btn.BackgroundColor3 = Color3.fromRGB(150,50,50)
+            btn.TextColor3 = Color3.fromRGB(255,255,255)
+            local btnCorner = Instance.new("UICorner")
+            btnCorner.CornerRadius = UDim.new(0,10)
+            btnCorner.Parent = btn
+            btn.MouseButton1Click:Connect(function()
+                if string.find(btn.Text,"OFF") then
+                    btn.Text = name.." [ON]"
+                    btn.BackgroundColor3 = Color3.fromRGB(50,150,50)
+                    callback(true)
+                else
+                    btn.Text = name.." [OFF]"
+                    btn.BackgroundColor3 = Color3.fromRGB(150,50,50)
+                    callback(false)
+                end
+            end)
+        end
+
+        local yOffset = 70
+        CreateToggle("Auto Boss", yOffset, function(state) getgenv().AutoBoss = state end)
+        yOffset = yOffset + 60
+        CreateToggle("Auto Fruits", yOffset, function(state) getgenv().AutoFruits = state end)
+        yOffset = yOffset + 60
+        CreateToggle("Auto Buy Fruits", yOffset, function(state) getgenv().AutoBuyFruits = state end)
+        yOffset = yOffset + 60
+        CreateToggle("Auto Buy Gears", yOffset, function(state) getgenv().AutoBuyGears = state end)
+
+        -- FRUITS CHECKBOXES
+        local function CreateCheckbox(name, yOffset)
+            local btn = Instance.new("TextButton")
+            btn.Size = UDim2.new(0,300,0,30)
+            btn.Position = UDim2.new(0,100,0,yOffset)
+            btn.Text = name.." [ON]"
+            btn.TextScaled = true
+            btn.Parent = Frame
+            btn.BackgroundColor3 = Color3.fromRGB(50,50,50)
+            local corner = Instance.new("UICorner")
+            corner.CornerRadius = UDim.new(0,8)
+            corner.Parent = btn
+            btn.MouseButton1Click:Connect(function()
+                if string.find(btn.Text,"ON") then
+                    btn.Text = name.." [OFF]"
+                    getgenv().SelectedFruits[name] = false
+                else
+                    btn.Text = name.." [ON]"
+                    getgenv().SelectedFruits[name] = true
+                end
+            end)
+        end
+
+        yOffset = yOffset + 70
+        for _,fruit in pairs(getgenv().FruitsToUse) do
+            CreateCheckbox(fruit, yOffset)
+            yOffset = yOffset + 35
+        end
+
+        -- RAINBOW EDGE
+        spawn(function()
+            local hue = 0
+            while true do
+                hue = hue + 1
+                if hue > 360 then hue = 0 end
+                local color = Color3.fromHSV(hue/360,1,1)
+                UIStroke.Color = color
+                Title.TextColor3 = color
+                task.wait(0.03)
+            end
+        end)
+    end
+
+    -- KEY SUBMIT LOGIC
+    Submit.MouseButton1Click:Connect(function()
+        if TextBox.Text == correctKey then
+            LoadAnikuzHub()
+        else
+            Title.Text = "Invalid Key!"
+            Title.TextColor3 = Color3.fromRGB(255,0,0)
+        end
+    end)
+end)
